@@ -8,4 +8,4 @@ URL(s) are the credential (behind ``secret_ref``), and a ``notify`` action sends
 from .provider import AppriseProvider
 
 __all__ = ["AppriseProvider"]
-__version__ = "0.3.1"
+__version__ = "0.3.2"
