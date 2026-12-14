@@ -10,6 +10,8 @@ behind ``secret_ref``), and a ``notify`` action sends a title/body. Wire it to e
 integration event subscription so "on event X → notify" replaces the old core notifier.
 """
 
+import re
+
 from marvin_integration_sdk import (
     CATEGORY_NOTIFY,
     CredentialField,
@@ -25,6 +27,18 @@ from .recipes import RECIPES
 def _parse_urls(secret: str | None) -> list[str]:
     """Split the credential into individual Apprise URLs (newline- or comma-separated)."""
     return [u.strip() for u in (secret or "").replace(",", "\n").splitlines() if u.strip()]
+
+
+def _name_url(position: int, url: str) -> str:
+    """Name a URL in an error without repeating it: an Apprise URL is the credential. Only something shaped like a
+    scheme is shown, so a token pasted without one stays out too."""
+    scheme = re.match(r"([a-z][a-z0-9+.-]{0,15})://", url)
+    return f"URL {position} ({scheme[1]}://...)" if scheme else f"URL {position}"
+
+
+def _add(client, url: str) -> bool:
+    """``client.add``, only for something that is a URL: Apprise logs any other value as given, token and all."""
+    return "://" in url and client.add(url)
 
 
 @register_provider
@@ -80,7 +94,7 @@ class AppriseProvider(IntegrationProvider):
         import apprise
 
         client = apprise.Apprise()
-        bad = [u for u in urls if not client.add(u)]
+        bad = [_name_url(i, u) for i, u in enumerate(urls, 1) if not _add(client, u)]
         if bad:
             return ("error", f"Invalid Apprise URL(s): {', '.join(bad)}")
         return ("ok", None)
@@ -96,7 +110,7 @@ class AppriseProvider(IntegrationProvider):
 
         client = apprise.Apprise()
         for url in urls:
-            client.add(url)
+            _add(client, url)
         body = args.get("body") or args.get("message") or ""
         title = args.get("title") or ""
         sent = bool(client.notify(body=body, title=title))

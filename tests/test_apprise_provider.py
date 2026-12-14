@@ -89,3 +89,24 @@ def test_the_announce_recipe_records_whether_apprise_delivered_it():
     assert sent["when"] == {"field": "steps.announce.output.sent", "op": "eq", "value": True}
     assert failed["when"] == {"field": "steps.announce.output.sent", "op": "eq", "value": False}
     assert (sent["metadata"], failed["metadata"]) == ({DELIVERY_KEY: "sent"}, {DELIVERY_KEY: "failed"})
+
+
+@pytest.mark.parametrize(
+    "bad, shown",
+    [
+        ("nosuchscheme://SuperSecretToken/abc", "URL 2 (nosuchscheme://...)"),
+        ("SuperSecretToken/abc", "URL 2"),  # a bare token pasted without its scheme
+        ("SuperSecretToken://abc", "URL 2"),  # not shaped like a scheme: could be anything, so not repeated
+    ],
+)
+def test_check_names_a_bad_url_without_repeating_it(bad, shown, caplog):
+    status, err = AppriseProvider().check(_ctx(f"json://localhost\n{bad}"))
+    assert status == "error" and err.startswith(f"Invalid Apprise URL(s): {shown}")
+    assert "SuperSecretToken" not in err and "abc" not in err
+    assert "SuperSecretToken" not in caplog.text
+
+
+def test_sending_does_not_log_a_value_that_is_not_a_url(monkeypatch, caplog):
+    monkeypatch.setattr(apprise.Apprise, "notify", lambda self, **kwargs: True)
+    AppriseProvider().run_action("notify", {"body": "hi"}, _ctx("json://localhost\nSuperSecretToken/abc"))
+    assert "SuperSecretToken" not in caplog.text
