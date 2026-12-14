@@ -23,9 +23,12 @@ packages = ["src/marvin_integration_apprise"]
 [tool.uv.sources]
 marvin-integration-sdk = { path = "../MarvinIntegrationSDK", editable = true }
 
-[dependency-groups]
+[project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.11"]
 
 [tool.ruff]
 line-length = 150
 target-version = "py311"
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]

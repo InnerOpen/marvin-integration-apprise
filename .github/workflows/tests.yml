@@ -16,14 +16,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: InnerOpen/marvin-integration-sdk
-          ref: develop
+          ref: v0.20.0  # the SDK release Marvin core pins
           path: MarvinIntegrationSDK
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
       - name: Test
         working-directory: MarvinIntegrationApprise
-        run: uv run --group dev pytest -q
+        run: uv run --extra dev pytest -q
       - name: Lint
         working-directory: MarvinIntegrationApprise
-        run: uvx ruff check .
+        run: |
+          uv run --extra dev ruff check .
+          uv run --extra dev ruff format --check .
