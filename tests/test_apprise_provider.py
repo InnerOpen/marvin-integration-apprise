@@ -73,6 +73,9 @@ class TestAppriseContract(IntegrationContract):
     def provider(self):
         return AppriseProvider()
 
+    def test_declares_its_logo(self, provider):
+        assert provider.logo == "logo.png"
+
 
 def test_the_guide_ships_with_the_package():
     guide = load_guide(AppriseProvider)

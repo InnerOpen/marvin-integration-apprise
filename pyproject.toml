@@ -5,7 +5,7 @@ description = "Apprise multi-channel notifications as a Marvin integration provi
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "marvin-integration-sdk>=0.9,<1",
+    "marvin-integration-sdk>=0.23,<1",
     "apprise>=1.7",
 ]
 
